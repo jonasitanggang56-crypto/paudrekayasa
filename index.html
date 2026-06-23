@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lab Maya PAUD - Insinyur Cilik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --secondary: #4ECDC4;
+            --accent: #FFE66D;
+            --bg: #F7FFF7;
+            --text: #292F36;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #292F36;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+            touch-action: none;
+        }
+
+        /* Kontainer Utama 16:9 */
+        #game-window {
+            width: 100%;
+            height: 100%;
+            max-width: 177.78vh;
+            max-height: 56.25vw;
+            background-color: var(--bg);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border-radius: 12px;
+            overflow: hidden;
+            background-image: radial-gradient(#4ECDC4 2px, transparent 2px);
+            background-size: 40px 40px;
+            background-color: #E8F8F5;
+        }
+
+        h1, h2, h3, .btn-text {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* Navigasi / Tab */
+        header {
+            display: flex;
+            justify-content: space-around;
+            padding: 8px;
+            background-color: white;
+            border-bottom: 5px solid #E0E0E0;
+            z-index: 40;
+            height: 12%;
+            min-height: 70px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            margin: 0 4px;
+            padding: 4px;
+            border-radius: 12px;
+            border: 3px solid transparent;
+            font-size: 1.1rem;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.15s;
+            text-shadow: 1px 1px 0px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.1;
+        }
+
+        @media (min-width: 768px) {
+            .tab-btn {
+                font-size: 1.3rem;
+                padding: 6px;
+            }
+        }
+
+        .tab-btn:hover {
+            transform: scale(1.03);
+            filter: brightness(1.05);
+        }
+
+        .tab-btn.active {
+            border-color: #292F36;
+            transform: translateY(3px);
+            box-shadow: 0px -4px 0px rgba(0,0,0,0.1) inset;
+        }
+
+        .tab-content {
+            display: none;
+            flex: 1;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            height: 88%;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Bentuk-bentuk Dinamis untuk Simulasi */
+        .shape {
+            position: absolute;
+            cursor: grab;
+            touch-action: none;
+            box-shadow: 2px 4px 8px rgba(0,0,0,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            user-select: none;
+        }
+        .shape:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+            z-index: 100;
+        }
+
+        /* Kelas Bentuk Spesifik Level 1 */
+        .shape-roof {
+            width: 140px;
+            height: 100px;
+            background-color: var(--primary);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+        .shape-body {
+            width: 120px;
+            height: 120px;
+            background-color: #FFE66D;
+            border-radius: 12px;
+        }
+        .shape-door {
+            width: 44px;
+            height: 70px;
+            background-color: #D4A373;
+            border-radius: 6px 6px 0 0;
+            border: 2px solid #b58053;
+        }
+        .shape-window {
+            width: 40px;
+            height: 40px;
+            background-color: #4ECDC4;
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        /* Kelas Bentuk Spesifik Level 2 */
+        .shape-pillar-l {
+            width: 45px;
+            height: 120px;
+            background-color: #94A3B8;
+            border-radius: 8px;
+            border-bottom: 6px solid #64748B;
+        }
+        .shape-pillar-r {
+            width: 45px;
+            height: 120px;
+            background-color: #94A3B8;
+            border-radius: 8px;
+            border-bottom: 6px solid #64748B;
+        }
+        .shape-road {
+            width: 210px;
+            height: 35px;
+            background-color: #475569;
+            border-radius: 6px;
+            border-top: 4px dashed #F1F5F9;
+        }
+        .shape-toycar {
+            width: 70px;
+            height: 45px;
+            background-color: #FF6B6B;
+            border-radius: 12px 12px 4px 4px;
+            position: relative;
+        }
+        .shape-toycar::before, .shape-toycar::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            width: 16px;
+            height: 16px;
+            background-color: #1E293B;
+            border-radius: 50%;
+            border: 2px solid #94A3B8;
+        }
+        .shape-toycar::before { left: 8px; }
+        .shape-toycar::after { right: 8px; }
+
+        /* Kelas Bentuk Spesifik Level 3 */
+        .shape-tower-base {
+            width: 140px;
+            height: 45px;
+            background-color: #8B5CF6;
+            border-radius: 8px;
+        }
+        .shape-tower-mid {
+            width: 100px;
+            height: 50px;
+            background-color: #3B82F6;
+            border-radius: 6px;
+        }
+        .shape-tower-top {
+            width: 65px;
+            height: 55px;
+            background-color: #10B981;
+            border-radius: 6px;
+        }
+        .shape-flag {
+            width: 50px;
+            height: 40px;
+            background-color: #EF4444;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+        }
+
+        /* Area Drop (Drop Zone) */
+        .drop-zone {
+            position: absolute;
+            border: 4px dashed #94A3B8;
+            background-color: rgba(255, 255, 255, 0.4);
+            transition: background-color 0.2s;
+        }
+        .drop-zone.hovered {
+            background-color: rgba(78, 205, 196, 0.3);
+            border-color: #4ECDC4;
+        }
+
+        /* Animasi */
+        @keyframes pop {
+            0% { transform: scale(0.6); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-anim {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: fall 2.5s linear forwards;
+            z-index: 100;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Animasi tombol pulsasi untuk menarik anak-anak */
+        @keyframes pulse-btn {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.08); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .pulse-animation {
+            animation: pulse-btn 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-window">
+
+        <!-- SPLASH SCREEN OVERLAY (Z-Index: 100) -->
+        <div id="splash-screen" class="absolute inset-0 bg-gradient-to-br from-[#E8F8F5] to-[#D4EFDF] z-[100] flex flex-col items-center justify-between p-6 select-none transition-all duration-700">
+            <!-- Header Judul -->
+            <div class="text-center mt-2 pop-anim">
+                <h1 class="text-3xl md:text-5xl text-green-600 drop-shadow-md">📐 LAB MAYA REKAYASA 📐</h1>
+                <p class="text-lg md:text-2xl text-slate-600 font-bold mt-1">Insinyur Cilik PAUD 👷‍♂️👷‍♀️</p>
+            </div>
+
+            <!-- Ilustrasi Gambar Utama -->
+            <div class="w-48 h-48 md:w-64 md:h-64 flex items-center justify-center bg-white rounded-3xl shadow-xl border-4 border-white overflow-hidden p-2 pop-anim" style="animation-delay: 0.2s">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjMmrVfwHN41tf3viP9Yapw-K5sd007TzOShl4oqRgRy3N5pTxAIJAwdhNyojPKviqmhS_pfH1UpdrYLRo9ykQ-Nb-2RzFsf107CSYCYFy9QE5wscsUvq7AUhZjSTN6kcR6XJmjgXWFZZJxpa4aC93pu5lR5ioF_V5CeujNekAl5pL_cNzAqArQjipXyIc/s1024/icon_Rekayasa%20%28PAUD%29.png" 
+                     alt="Icon Rekayasa PAUD" 
+                     class="w-full h-full object-contain"
+                     onerror="this.src='https://placehold.co/400x400/4ECDC4/ffffff?text=Rekayasa+PAUD'">
+            </div>
+
+            <!-- Bagian Loading & Tombol Mulai -->
+            <div class="w-full max-w-md flex flex-col items-center mb-6">
+                <!-- Bar Indikator Loading -->
+                <div id="loading-container" class="w-4/5 bg-gray-200/80 rounded-full h-6 border-2 border-gray-300 overflow-hidden relative shadow-inner">
+                    <div id="loading-bar" class="bg-gradient-to-r from-green-400 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+                    <span id="loading-text" class="absolute inset-0 flex items-center justify-center text-xs md:text-sm font-bold text-gray-700">Menyiapkan Balok... 0%</span>
+                </div>
+
+                <!-- Tombol Mulai (Awalnya tersembunyi, muncul setelah loading selesai) -->
+                <button id="start-btn" onclick="dismissSplashScreen()" class="hidden bg-red-500 hover:bg-red-400 text-white font-extrabold text-2xl md:text-3xl px-12 py-4 rounded-3xl border-b-8 border-red-700 hover:border-b-4 active:translate-y-1 active:border-b-0 transition-all shadow-xl pulse-animation">
+                    MULAI BERMAIN! 🚀
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Utama -->
+        <header>
+            <button class="tab-btn active bg-pink-400" onclick="switchTab('teori', this)">
+                <span class="text-2xl md:text-3xl">📖</span>
+                <span class="text-xs md:text-sm btn-text mt-1">Teori</span>
+            </button>
+            <button class="tab-btn bg-orange-400" onclick="switchTab('prosedur', this)">
+                <span class="text-2xl md:text-3xl">📋</span>
+                <span class="text-xs md:text-sm btn-text mt-1">Cara Main</span>
+            </button>
+            <button class="tab-btn bg-green-400" onclick="switchTab('simulasi', this)">
+                <span class="text-2xl md:text-3xl">🧱</span>
+                <span class="text-xs md:text-sm btn-text mt-1">Bermain</span>
+            </button>
+            <button class="tab-btn bg-blue-400" onclick="switchTab('lkpd', this)">
+                <span class="text-2xl md:text-3xl">🖍️</span>
+                <span class="text-xs md:text-sm btn-text mt-1">Kuis</span>
+            </button>
+            <button class="tab-btn bg-purple-400" onclick="switchTab('pengembang', this)">
+                <span class="text-2xl md:text-3xl">👨‍💻</span>
+                <span class="text-xs md:text-sm btn-text mt-1">Pembuat</span>
+            </button>
+        </header>
+
+        <!-- KONTEN TAB: TEORI -->
+        <div id="teori" class="tab-content active bg-white rounded-2xl m-4 shadow-xl border-4 border-pink-200">
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-2">
+                <h1 class="text-3xl md:text-5xl text-pink-500 mb-4 drop-shadow-md">Halo, Insinyur Cilik! 👷‍♂️👷‍♀️</h1>
+                <p class="text-xl md:text-2xl text-gray-700 leading-relaxed max-w-2xl px-2">
+                    <b>Rekayasa</b> (Engineering) adalah cara seru untuk merancang dan membangun benda hebat!<br>
+                    Insinyur cilik bisa belajar menyusun <b>Rumah 🏠</b>, membuat <b>Jembatan 🌉</b>, dan menumpuk <b>Menara Tinggi 🗼</b>!
+                </p>
+                <div class="mt-6 flex gap-6 md:gap-10">
+                    <div class="text-6xl md:text-7xl pop-anim" style="animation-delay: 0.1s">📐</div>
+                    <div class="text-6xl md:text-7xl pop-anim" style="animation-delay: 0.3s">🔨</div>
+                    <div class="text-6xl md:text-7xl pop-anim" style="animation-delay: 0.5s">⚙️</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KONTEN TAB: PROSEDUR -->
+        <div id="prosedur" class="tab-content bg-white rounded-2xl m-4 shadow-xl border-4 border-orange-200">
+            <h1 class="text-3xl md:text-4xl text-orange-500 mb-4 text-center drop-shadow-md">Cara Seru Bermain!</h1>
+            <div class="flex-1 flex justify-around items-center px-4">
+                
+                <div class="flex flex-col items-center bg-orange-50 p-4 rounded-xl border-2 border-orange-100 shadow-sm w-[28%]">
+                    <div class="w-12 h-12 bg-red-400 rounded-full flex items-center justify-center text-white text-xl font-bold mb-2 shadow-inner">1</div>
+                    <div class="text-4xl md:text-5xl mb-2">🎈</div>
+                    <p class="text-lg font-bold text-gray-700 text-center">Pilih Level</p>
+                    <p class="text-sm text-gray-500 text-center hidden md:block">Klik tombol level yang ingin dimainkan!</p>
+                </div>
+
+                <div class="text-4xl text-orange-300">➡️</div>
+
+                <div class="flex flex-col items-center bg-orange-50 p-4 rounded-xl border-2 border-orange-100 shadow-sm w-[28%]">
+                    <div class="w-12 h-12 bg-blue-400 rounded-full flex items-center justify-center text-white text-xl font-bold mb-2 shadow-inner">2</div>
+                    <div class="text-4xl md:text-5xl mb-2">🖐️〰️</div>
+                    <p class="text-lg font-bold text-gray-700 text-center">Geser & Tempel</p>
+                    <p class="text-sm text-gray-500 text-center hidden md:block">Tarik balok ke bayangannya yang pas.</p>
+                </div>
+
+                <div class="text-4xl text-orange-300">➡️</div>
+
+                <div class="flex flex-col items-center bg-orange-50 p-4 rounded-xl border-2 border-orange-100 shadow-sm w-[28%]">
+                    <div class="w-12 h-12 bg-green-400 rounded-full flex items-center justify-center text-white text-xl font-bold mb-2 shadow-inner">3</div>
+                    <div class="text-4xl md:text-5xl mb-2">🥳</div>
+                    <p class="text-lg font-bold text-gray-700 text-center">Selesai!</p>
+                    <p class="text-sm text-gray-500 text-center hidden md:block">Yey! Bangunan hebatmu sudah jadi!</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- KONTEN TAB: SIMULASI (Area Bermain Dengan Masalah/Level) -->
+        <div id="simulasi" class="tab-content relative p-0 overflow-hidden select-none">
+            
+            <!-- Langit & Tanah Hiasan -->
+            <div class="absolute bottom-0 w-full h-[22%] bg-green-200 border-t-8 border-green-300"></div>
+            <div class="absolute top-4 left-6 text-4xl opacity-40">☁️</div>
+            <div class="absolute top-10 right-10 text-6xl opacity-70">☀️</div>
+
+            <!-- Panel Pemilih Masalah/Level -->
+            <div class="absolute top-4 left-4 z-40 bg-white/95 border-2 border-green-300 px-4 py-2 rounded-2xl shadow-md flex items-center gap-2">
+                <span class="text-sm md:text-base font-bold text-green-700">PILIH TANTANGAN:</span>
+                <button onclick="loadLevel(1)" id="lvl-btn-1" class="px-3 py-1 bg-yellow-400 text-white font-bold rounded-lg text-sm shadow hover:scale-105 active:scale-95 border-2 border-yellow-500 transition">🏠 Rumah</button>
+                <button onclick="loadLevel(2)" id="lvl-btn-2" class="px-3 py-1 bg-gray-300 text-gray-700 font-bold rounded-lg text-sm shadow hover:scale-105 active:scale-95 transition">🌉 Jembatan</button>
+                <button onclick="loadLevel(3)" id="lvl-btn-3" class="px-3 py-1 bg-gray-300 text-gray-700 font-bold rounded-lg text-sm shadow hover:scale-105 active:scale-95 transition">🗼 Menara</button>
+            </div>
+
+            <!-- Tombol Reset Simulasi -->
+            <button onclick="resetSimulation()" class="absolute top-4 right-4 z-40 bg-white border-4 border-gray-200 text-gray-600 rounded-full w-14 h-14 flex items-center justify-center text-2xl shadow-lg hover:bg-gray-100 hover:scale-110 active:scale-90 transition">
+                🔄
+            </button>
+
+            <!-- Pesan Sukses Level -->
+            <div id="success-msg" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white px-8 py-6 rounded-3xl border-8 border-yellow-400 shadow-2xl z-50 hidden flex-col items-center text-center max-w-sm pop-anim">
+                <h1 class="text-4xl text-green-500 mb-1">LUAR BIASA! 🎉</h1>
+                <p id="success-desc" class="text-xl text-gray-700 font-bold mb-4">Kamu berhasil menyelesaikan tantangan ini!</p>
+                <div class="flex gap-2">
+                    <button onclick="nextLevel()" id="next-level-btn" class="bg-green-500 text-white font-bold text-lg py-2 px-4 rounded-xl border-b-4 border-green-700 hover:bg-green-400 active:translate-y-0.5 active:border-b-0 transition">
+                        Tantangan Lain ➡️
+                    </button>
+                    <button onclick="resetSimulation()" class="bg-yellow-400 text-white font-bold text-lg py-2 px-4 rounded-xl border-b-4 border-yellow-600 hover:bg-yellow-300 active:translate-y-0.5 active:border-b-0 transition">
+                        Ulangi 🔄
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rak Penyimpanan Samping (Toolbox) -->
+            <div class="absolute left-4 bottom-4 w-48 h-[75%] bg-white/90 backdrop-blur-sm border-4 border-green-200 rounded-2xl shadow-lg flex flex-col items-center justify-between py-3 z-10">
+                <h2 class="text-sm md:text-base text-green-600 border-b-2 border-green-200 pb-1 w-full text-center font-bold">🛠️ Bahan Balok</h2>
+                
+                <!-- Kontainer-kontainer penampung benda yang akan di-drag -->
+                <div id="toolbox-slots" class="flex-1 w-full flex flex-col items-center justify-around gap-2 px-2 overflow-hidden">
+                    <!-- Elemen dinamis diletakkan di sini -->
+                </div>
+            </div>
+
+            <!-- Area Drop (Bayangan Konstruksi Utama) -->
+            <div id="construction-site" class="absolute right-4 bottom-4 left-56 top-16 border-4 border-dashed border-slate-300/60 bg-slate-100/30 rounded-2xl">
+                <!-- Drop zones dinamis digambar di sini -->
+            </div>
+
+        </div>
+
+        <!-- KONTEN TAB: LKPD (Kuis 10 Soal Berurutan) -->
+        <div id="lkpd" class="tab-content bg-white rounded-2xl m-4 shadow-xl border-4 border-blue-200">
+            <div id="quiz-intro" class="flex-1 flex flex-col items-center justify-center p-4">
+                <span class="text-7xl mb-4">👑</span>
+                <h1 class="text-4xl text-blue-500 mb-2 text-center">Kuis Insinyur Cilik</h1>
+                <p class="text-xl text-gray-600 mb-6 text-center max-w-md">Ayo selesaikan 10 pertanyaan seru untuk mendapatkan mahkota Insinyur Hebat!</p>
+                <button onclick="startQuiz()" class="bg-blue-500 hover:bg-blue-400 text-white font-bold text-2xl py-3 px-8 rounded-2xl border-b-4 border-blue-700 active:translate-y-1 transition shadow-lg">
+                    Mulai Kuis! 🚀
+                </button>
+            </div>
+
+            <div id="quiz-play" class="flex-1 flex-col justify-between hidden h-full p-2">
+                <!-- Progress & Score -->
+                <div class="flex justify-between items-center bg-blue-50 px-4 py-2 rounded-xl border border-blue-100">
+                    <span id="quiz-progress" class="text-lg font-bold text-blue-700">Pertanyaan 1/10</span>
+                    <span id="quiz-score" class="text-lg font-bold text-green-600">Skor: 0⭐</span>
+                </div>
+
+                <!-- Pertanyaan -->
+                <div class="my-auto text-center px-4">
+                    <p id="quiz-question" class="text-2xl md:text-3xl text-gray-700 font-bold leading-snug">Sedang memuat soal...</p>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div class="grid grid-cols-2 gap-4 max-w-2xl mx-auto w-full mb-4">
+                    <button id="opt-a" onclick="submitAnswer('A')" class="bg-gray-50 hover:bg-blue-50 border-4 border-gray-200 hover:border-blue-300 rounded-2xl p-4 flex flex-col items-center transition transform hover:scale-102 active:scale-98">
+                        <span id="opt-a-emoji" class="text-5xl md:text-6xl">❓</span>
+                        <span id="opt-a-text" class="text-lg md:text-xl font-bold text-gray-600 mt-2">Pilihan A</span>
+                    </button>
+                    <button id="opt-b" onclick="submitAnswer('B')" class="bg-gray-50 hover:bg-blue-50 border-4 border-gray-200 hover:border-blue-300 rounded-2xl p-4 flex flex-col items-center transition transform hover:scale-102 active:scale-98">
+                        <span id="opt-b-emoji" class="text-5xl md:text-6xl">❓</span>
+                        <span id="opt-b-text" class="text-lg md:text-xl font-bold text-gray-600 mt-2">Pilihan B</span>
+                    </button>
+                </div>
+
+                <!-- Feedback Singkat -->
+                <div id="quiz-feedback" class="text-center text-2xl font-bold h-8 text-blue-600"></div>
+            </div>
+
+            <!-- Layar Hasil Akhir -->
+            <div id="quiz-result" class="flex-1 flex-col items-center justify-center text-center p-4 hidden">
+                <span class="text-8xl mb-4" id="result-emoji">🏆</span>
+                <h1 class="text-4xl text-yellow-500 mb-2">Hore, Selesai!</h1>
+                <p id="result-text" class="text-2xl text-gray-700 font-bold mb-6">Kamu menjawab benar 0 dari 10 soal!</p>
+                <button onclick="startQuiz()" class="bg-yellow-400 hover:bg-yellow-300 text-white font-bold text-xl py-3 px-8 rounded-2xl border-b-4 border-yellow-600 active:translate-y-1 transition shadow-lg">
+                    Main Lagi 🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- KONTEN TAB: PENGEMBANG -->
+        <div id="pengembang" class="tab-content bg-white rounded-2xl m-4 shadow-xl border-4 border-purple-200">
+            <div class="flex-1 flex flex-col md:flex-row items-center justify-center gap-6 p-4 max-h-full overflow-hidden select-none">
+                
+                <!-- Sisi Kiri: Foto Profil Pengembang & Nama -->
+                <div class="flex flex-col items-center text-center md:w-1/2">
+                    <!-- Bingkai lingkaran artistik dengan gradasi warna cemerlang -->
+                    <div class="relative w-28 h-28 md:w-36 md:h-36 mb-3 rounded-full bg-gradient-to-tr from-purple-500 via-pink-500 to-yellow-400 p-1 shadow-lg overflow-hidden transform hover:rotate-3 transition duration-300">
+                        <div class="w-full h-full bg-purple-50 rounded-full overflow-hidden relative flex items-center justify-center">
+                            <!-- Foto Pengembang dengan background transparan -->
+                            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhpNAUDUj1MR59bcaDsOig4ptHz8aRR2EFFe_QJ2yB6XJS3wo9fE7oyy_NFTsk11MxfyC1lzKIEw83oiTyjP0y_YydKbsvHwRSMF2mUZCfzKqjcETRqtqw9kAiG8nEnAXuu9U3BVt3fRyrIcsnTQWrUWQ7VwuiOhiBRrL9fsq5yDWkw3UXe0sRcMs9MgvE/s6000/DSC04834.JPG%20%281%29.png" 
+                                 alt="Jona Efraim Robinson Sitanggang, S.Si., Gr." 
+                                 class="w-full h-full object-cover scale-110 object-top hover:scale-125 transition duration-300"
+                                 onerror="this.src='https://placehold.co/400x400/8B5CF6/ffffff?text=Jona+Efraim'">
+                        </div>
+                    </div>
+                    <!-- Label Nama Lengkap & Gelar -->
+                    <h2 class="text-lg md:text-xl text-purple-700 font-extrabold leading-tight">
+                        Jona Efraim Robinson Sitanggang, S.Si., Gr.
+                    </h2>
+                    <p class="text-xs md:text-sm text-gray-500 font-bold mt-1">
+                        Pengembang Media Pembelajaran Kreatif 🚀
+                    </p>
+                </div>
+
+                <!-- Sisi Kanan: Kartu Informasi Sifat Pembelajaran Maya -->
+                <div class="md:w-1/2 flex flex-col justify-center bg-purple-50 p-4 rounded-xl border border-purple-100 max-h-full overflow-y-auto shadow-inner">
+                    <h3 class="text-base md:text-lg text-purple-600 font-bold mb-3 flex items-center gap-2">
+                        <span>🔬</span> Sifat Pembelajaran Maya:
+                    </h3>
+                    <ul class="text-xs md:text-sm text-gray-700 space-y-2.5 leading-relaxed">
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-500">🎯</span>
+                            <span>Melatih koordinasi mata &amp; tangan anak melalui aksi seru geser dan pasang (*drag-and-drop*).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-500">📐</span>
+                            <span>Mengenalkan konsep geometri dasar (segitiga, kotak, lingkaran) secara interaktif.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-purple-500">💡</span>
+                            <span>Menumbuhkan bakat pemecahan masalah konstruktif (*problem-solving*) sejak usia dini.</span>
+                        </li>
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT LOGIKA PROGRAM -->
+    <script>
+        // === SISTEM AUDIO (Web Audio API - Tanpa File External) ===
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'drop') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(350, now);
+                osc.frequency.exponentialRampToValueAtTime(700, now + 0.15);
+                gain.gain.setValueAtTime(0.5, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(120, now + 0.25);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            } else if (type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(440, now);       
+                osc.frequency.setValueAtTime(554.37, now + 0.1); 
+                osc.frequency.setValueAtTime(659.25, now + 0.2); 
+                osc.frequency.setValueAtTime(880, now + 0.3);    
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0, now + 0.7);
+                osc.start(now);
+                osc.stop(now + 0.7);
+            } else if (type === 'chime') {
+                // Bunyi genta pembuka saat loading selesai
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now);     // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.15); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.3);  // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.45); // C6
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+                osc.start(now);
+                osc.stop(now + 1.2);
+            }
+        }
+
+        // Inisialisasi audio pada interaksi pertama
+        document.body.addEventListener('pointerdown', initAudio, { once: true });
+
+
+        // === STREAMING_CHUNK: Menyusun logika Splash Screen & Simulasi Loading ===
+        // SCRIPT LOADING DAN SPLASH SCREEN
+        window.addEventListener('DOMContentLoaded', () => {
+            simulateLoading();
+        });
+
+        function simulateLoading() {
+            const bar = document.getElementById('loading-bar');
+            const txt = document.getElementById('loading-text');
+            const container = document.getElementById('loading-container');
+            const startBtn = document.getElementById('start-btn');
+            
+            let progress = 0;
+            const messages = [
+                "Menyiapkan Balok... 🧱",
+                "Memoles Palu Ajaib... 🔨",
+                "Merapikan Jembatan... 🌉",
+                "Membentangkan Bendera... 🚩",
+                "Selesai! ✨"
+            ];
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 15) + 5;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Selesai Loading
+                    bar.style.width = '100%';
+                    txt.innerText = messages[4];
+                    setTimeout(() => {
+                        playSound('chime');
+                        // Sembunyikan Loading bar, munculkan Tombol Mulai
+                        container.classList.add('hidden');
+                        startBtn.classList.remove('hidden');
+                    }, 500);
+                } else {
+                    bar.style.width = progress + '%';
+                    const msgIdx = Math.floor((progress / 100) * (messages.length - 1));
+                    txt.innerText = `${messages[msgIdx]} ${progress}%`;
+                }
+            }, 150);
+        }
+
+        function dismissSplashScreen() {
+            playSound('success'); // Suara menyambut pemain
+            const splash = document.getElementById('splash-screen');
+            splash.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                splash.remove();
+            }, 700);
+        }
+
+
+        // === LOGIKA NAVIGASI TAB ===
+        function switchTab(tabId, btnElement) {
+            playSound('click');
+            
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active');
+                el.style.borderColor = 'transparent';
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+            
+            if (tabId === 'simulasi') {
+                loadLevel(currentLevelNum);
+            }
+        }
+
+
+        // === STREAMING_CHUNK: Menyusun data level permainan ===
+        // === DATA & LOGIKA SIMULASI LEVEL (BEBERAPA MASALAH) ===
+        let currentLevelNum = 1;
+        const levelData = {
+            1: {
+                title: "Membangun Rumah Impian",
+                desc: "Taruh atap merah, tembok kuning, pintu coklat, dan jendela bundar ke bayangannya!",
+                shapes: [
+                    { id: "roof", class: "shape-roof", label: "🔺" },
+                    { id: "body", class: "shape-body", label: "🟨" },
+                    { id: "door", class: "shape-door", label: "🚪" },
+                    { id: "window", class: "shape-window", label: "🟡" }
+                ],
+                dropZones: [
+                    { accept: "roof", style: "width: 140px; height: 100px; left: 50%; top: 15%; transform: translateX(-50%); clip-path: polygon(50% 0%, 0% 100%, 100% 100%); background-color: rgba(239, 68, 68, 0.15);" },
+                    { accept: "body", style: "width: 120px; height: 120px; left: 50%; top: calc(15% + 100px); transform: translateX(-50%); border-radius: 12px;" },
+                    { accept: "door", style: "width: 44px; height: 70px; left: 50%; top: calc(15% + 100px + 50px); transform: translateX(-50%); border-radius: 6px 6px 0 0;" },
+                    { accept: "window", style: "width: 40px; height: 40px; left: calc(50% + 22px); top: calc(15% + 100px + 20px); border-radius: 50%;" }
+                ]
+            },
+            2: {
+                title: "Merancang Jembatan Kokoh",
+                desc: "Buat pilar kiri dan kanan, letakkan aspal jalan, lalu jalankan mobil merah di atasnya!",
+                shapes: [
+                    { id: "pillar-l", class: "shape-pillar-l", label: "🧱" },
+                    { id: "pillar-r", class: "shape-pillar-r", label: "🧱" },
+                    { id: "road", class: "shape-road", label: "🛣️" },
+                    { id: "toycar", class: "shape-toycar", label: "🚗" }
+                ],
+                dropZones: [
+                    { accept: "pillar-l", style: "width: 45px; height: 120px; left: calc(50% - 90px); bottom: 10%; border-radius: 8px;" },
+                    { accept: "pillar-r", style: "width: 45px; height: 120px; left: calc(50% + 45px); bottom: 10%; border-radius: 8px;" },
+                    { accept: "road", style: "width: 210px; height: 35px; left: 50%; bottom: calc(10% + 115px); transform: translateX(-50%); border-radius: 6px;" },
+                    { accept: "toycar", style: "width: 70px; height: 45px; left: 50%; bottom: calc(10% + 115px + 35px); transform: translateX(-50%); border-radius: 12px 12px 4px 4px;" }
+                ]
+            },
+            3: {
+                title: "Menumpuk Menara Tinggi",
+                desc: "Susun balok ungu besar, biru sedang, hijau kecil, lalu pasang bendera merah di paling atas!",
+                shapes: [
+                    { id: "tower-base", class: "shape-tower-base", label: "🟣" },
+                    { id: "tower-mid", class: "shape-tower-mid", label: "🔵" },
+                    { id: "tower-top", class: "shape-tower-top", label: "🟢" },
+                    { id: "flag", class: "shape-flag", label: "🚩" }
+                ],
+                dropZones: [
+                    { accept: "tower-base", style: "width: 140px; height: 45px; left: 50%; bottom: 10%; transform: translateX(-50%); border-radius: 8px;" },
+                    { accept: "tower-mid", style: "width: 100px; height: 50px; left: 50%; bottom: calc(10% + 45px); transform: translateX(-50%); border-radius: 6px;" },
+                    { accept: "tower-top", style: "width: 65px; height: 55px; left: 50%; bottom: calc(10% + 45px + 50px); transform: translateX(-50%); border-radius: 6px;" },
+                    { accept: "flag", style: "width: 50px; height: 40px; left: calc(50% - 25px); bottom: calc(10% + 45px + 50px + 55px);" }
+                ]
+            }
+        };
+
+        function loadLevel(levelNum) {
+            currentLevelNum = levelNum;
+            document.getElementById('success-msg').classList.add('hidden');
+            
+            // Perbarui gaya tombol level penantang
+            for (let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`lvl-btn-${i}`);
+                if (i === levelNum) {
+                    btn.className = "px-3 py-1 bg-yellow-400 text-white font-bold rounded-lg text-sm shadow border-2 border-yellow-500 scale-105 transition";
+                } else {
+                    btn.className = "px-3 py-1 bg-gray-300 text-gray-700 font-bold rounded-lg text-sm shadow hover:scale-105 active:scale-95 transition";
+                }
+            }
+
+            // Ubah tombol "Tantangan Lain" di modal menang
+            const nextBtn = document.getElementById('next-level-btn');
+            if (levelNum === 3) {
+                nextBtn.innerText = "Tantangan 1 🏠";
+            } else {
+                nextBtn.innerText = `Tantangan ${levelNum + 1} ➡️`;
+            }
+
+            const data = levelData[levelNum];
+
+            // Render Slots Bahan di Rak Samping
+            const toolbox = document.getElementById('toolbox-slots');
+            toolbox.innerHTML = '';
+            
+            data.shapes.forEach(sh => {
+                const itemContainer = document.createElement('div');
+                itemContainer.className = "relative w-24 h-24 flex items-center justify-center bg-gray-50/50 border-2 border-dashed border-gray-300/80 rounded-xl";
+                
+                const element = document.createElement('div');
+                element.id = `drag-${sh.id}`;
+                element.className = `shape ${sh.class}`;
+                element.dataset.type = sh.id;
+                element.innerHTML = `<span class="text-2xl">${sh.label}</span>`;
+                
+                itemContainer.appendChild(element);
+                toolbox.appendChild(itemContainer);
+
+                // Tambahkan Listener Drag
+                element.addEventListener('pointerdown', onPointerDown);
+            });
+
+            // Render Drop Zones di Tempat Konstruksi
+            const site = document.getElementById('construction-site');
+            site.innerHTML = '';
+            
+            data.dropZones.forEach(dz => {
+                const zone = document.createElement('div');
+                zone.className = "drop-zone";
+                zone.dataset.accept = dz.accept;
+                zone.style.cssText = dz.style;
+                site.appendChild(zone);
+            });
+        }
+
+        function nextLevel() {
+            playSound('click');
+            let next = currentLevelNum + 1;
+            if (next > 3) next = 1;
+            loadLevel(next);
+        }
+
+        // --- SISTEM DRAG & DROP MULTI-LEVEL ---
+        let draggedElement = null;
+        let offsetX = 0, offsetY = 0;
+        let initialX = 0, initialY = 0;
+        let originalParent = null;
+
+        function onPointerDown(e) {
+            e.preventDefault();
+            draggedElement = e.currentTarget;
+            originalParent = draggedElement.parentElement;
+            
+            const simArea = document.getElementById('simulasi');
+            const rect = draggedElement.getBoundingClientRect();
+            const simRect = simArea.getBoundingClientRect();
+
+            // Pindahkan langsung ke simArea agar koordinat absolut bebas
+            const initLeft = rect.left - simRect.left;
+            const initTop = rect.top - simRect.top;
+
+            simArea.appendChild(draggedElement);
+            draggedElement.style.left = initLeft + 'px';
+            draggedElement.style.top = initTop + 'px';
+
+            offsetX = e.clientX - initLeft;
+            offsetY = e.clientY - initTop;
+
+            initialX = initLeft + 'px';
+            initialY = initTop + 'px';
+
+            draggedElement.style.zIndex = 1000;
+            draggedElement.style.transform = 'scale(1.1)';
+            playSound('click');
+
+            document.addEventListener('pointermove', onPointerMove);
+            document.addEventListener('pointerup', onPointerUp);
+        }
+
+        function onPointerMove(e) {
+            if (!draggedElement) return;
+            e.preventDefault();
+            
+            const x = e.clientX - offsetX;
+            const y = e.clientY - offsetY;
+            
+            draggedElement.style.left = `${x}px`;
+            draggedElement.style.top = `${y}px`;
+
+            // Visual feedback hover
+            const type = draggedElement.dataset.type;
+            const targetZone = document.querySelector(`.drop-zone[data-accept="${type}"]`);
+            if (targetZone) {
+                if (isOverlapping(draggedElement, targetZone)) {
+                    targetZone.classList.add('hovered');
+                } else {
+                    targetZone.classList.remove('hovered');
+                }
+            }
+        }
+
+        function onPointerUp(e) {
+            if (!draggedElement) return;
+            
+            document.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('pointerup', onPointerUp);
+
+            draggedElement.style.transform = 'scale(1)';
+            draggedElement.style.zIndex = 20;
+
+            checkDrop();
+            draggedElement = null;
+        }
+
+        function checkDrop() {
+            let dropped = false;
+            const type = draggedElement.dataset.type;
+            const targetZone = document.querySelector(`.drop-zone[data-accept="${type}"]`);
+            
+            if (targetZone) {
+                targetZone.classList.remove('hovered');
+                
+                if (isOverlapping(draggedElement, targetZone)) {
+                    const zoneRect = targetZone.getBoundingClientRect();
+                    const simRect = document.getElementById('simulasi').getBoundingClientRect();
+                    
+                    draggedElement.style.left = (zoneRect.left - simRect.left) + 'px';
+                    draggedElement.style.top = (zoneRect.top - simRect.top) + 'px';
+                    
+                    draggedElement.style.pointerEvents = 'none';
+                    draggedElement.classList.add('locked');
+                    
+                    playSound('drop');
+                    dropped = true;
+                    
+                    checkWinCondition();
+                }
+            }
+
+            if (!dropped) {
+                // Kembalikan ke slot aslinya jika gagal
+                playSound('wrong');
+                originalParent.appendChild(draggedElement);
+                draggedElement.style.left = 'auto';
+                draggedElement.style.top = 'auto';
+            }
+        }
+
+        function isOverlapping(el1, el2) {
+            const rect1 = el1.getBoundingClientRect();
+            const rect2 = el2.getBoundingClientRect();
+            
+            const centerX = rect1.left + rect1.width / 2;
+            const centerY = rect1.top + rect1.height / 2;
+
+            // Margin toleransi besar untuk kenyamanan jemari anak-anak
+            const margin = 35;
+
+            return (
+                centerX >= rect2.left - margin &&
+                centerX <= rect2.right + margin &&
+                centerY >= rect2.top - margin &&
+                centerY <= rect2.bottom + margin
+            );
+        }
+
+        function checkWinCondition() {
+            const totalElements = levelData[currentLevelNum].shapes.length;
+            const lockedElements = document.querySelectorAll('.shape.locked');
+            
+            if (lockedElements.length === totalElements) {
+                setTimeout(() => {
+                    playSound('success');
+                    
+                    const titles = ["Rumah Impianmu sudah berdiri tegak!", "Jembatan Kokohmu siap dilewati mobil!", "Menara Tinggimu menjulang megah!"];
+                    document.getElementById('success-desc').innerText = titles[currentLevelNum - 1];
+
+                    document.getElementById('success-msg').classList.remove('hidden');
+                    document.getElementById('success-msg').classList.add('flex', 'pop-anim');
+                    createConfetti();
+                }, 300);
+            }
+        }
+
+        function resetSimulation() {
+            playSound('click');
+            loadLevel(currentLevelNum);
+        }
+
+
+        // === STREAMING_CHUNK: Menyusun logika bank soal kuis ===
+        // === LOGIKA KUIS (10 PERTANYAAN INTERAKTIF) ===
+        const quizQuestions = [
+            {
+                q: "1. Alat mana yang dipakai bapak tukang untuk memukul paku? 🔨",
+                a: { text: "Palu", emoji: "🔨" },
+                b: { text: "Gergaji", emoji: "🪚" },
+                ans: "A"
+            },
+            {
+                q: "2. Atap rumah pada umumnya berbentuk seperti bangun datar apa? 🏠",
+                a: { text: "Lingkaran", emoji: "🔴" },
+                b: { text: "Segitiga", emoji: "🔺" },
+                ans: "B"
+            },
+            {
+                q: "3. Apa yang dipakai insinyur di kepala agar aman dari benda jatuh? 👷",
+                a: { text: "Helm Proyek", emoji: "🪖" },
+                b: { text: "Topi Pantai", emoji: "👒" },
+                ans: "A"
+            },
+            {
+                q: "4. Agar jembatan kokoh dan tidak roboh, sebaiknya dibuat dari bahan apa?",
+                a: { text: "Kertas lipat", emoji: "📄" },
+                b: { text: "Besi & semen", emoji: "🧱" },
+                ans: "B"
+            },
+            {
+                q: "5. Kendaraan besar mana yang biasanya membawa pasir dan batu ke proyek?",
+                a: { text: "Truk besar", emoji: "🚚" },
+                b: { text: "Sepeda", emoji: "🚲" },
+                ans: "A"
+            },
+            {
+                q: "6. Alat apa yang dipakai untuk mengukur panjang kayu secara lurus? 📏",
+                a: { text: "Meteran/Penggaris", emoji: "📏" },
+                b: { text: "Gunting kain", emoji: "✂️" },
+                ans: "A"
+            },
+            {
+                q: "7. Kendaraan apa yang dipakai untuk meratakan jalan aspal yang bergelombang?",
+                a: { text: "Helikopter", emoji: "🚁" },
+                b: { text: "Penyaring/Tandem Roller", emoji: "🚜" },
+                ans: "B"
+            },
+            {
+                q: "8. Batu bata penyusun dinding bangunan biasanya berbentuk seperti apa?",
+                a: { text: "Bintang", emoji: "⭐" },
+                b: { text: "Kotak Persegi Panjang", emoji: "🧱" },
+                ans: "B"
+            },
+            {
+                q: "9. Pelindung mata apa yang dipakai tukang besi saat mengelas api berkilau?",
+                a: { text: "Kacamata Las khusus", emoji: "🥽" },
+                b: { text: "Kacamata Hitam biasa", emoji: "😎" },
+                ans: "A"
+            },
+            {
+                q: "10. Siapa sebutan untuk orang pintar yang merancang gambar rencana rumah?",
+                a: { text: "Arsitek hebat", emoji: "📐" },
+                b: { text: "Koki masak", emoji: "🍳" },
+                ans: "A"
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        function startQuiz() {
+            playSound('click');
+            currentQuestionIdx = 0;
+            score = 0;
+            
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-play').classList.remove('hidden');
+            document.getElementById('quiz-play').classList.add('flex');
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = quizQuestions[currentQuestionIdx];
+            
+            document.getElementById('quiz-progress').innerText = `Pertanyaan ${currentQuestionIdx + 1}/10`;
+            document.getElementById('quiz-score').innerText = `Skor: ${score}⭐`;
+            document.getElementById('quiz-question').innerText = qData.q;
+            document.getElementById('quiz-feedback').innerText = "";
+
+            // Setel isi tombol pilihan
+            document.getElementById('opt-a-emoji').innerText = qData.a.emoji;
+            document.getElementById('opt-a-text').innerText = qData.a.text;
+            document.getElementById('opt-b-emoji').innerText = qData.b.emoji;
+            document.getElementById('opt-b-text').innerText = qData.b.text;
+
+            // Reset border tombol pilihan
+            const btnA = document.getElementById('opt-a');
+            const btnB = document.getElementById('opt-b');
+            btnA.className = "bg-gray-50 hover:bg-blue-50 border-4 border-gray-200 hover:border-blue-300 rounded-2xl p-4 flex flex-col items-center transition transform hover:scale-102 active:scale-98";
+            btnB.className = "bg-gray-50 hover:bg-blue-50 border-4 border-gray-200 hover:border-blue-300 rounded-2xl p-4 flex flex-col items-center transition transform hover:scale-102 active:scale-98";
+            btnA.disabled = false;
+            btnB.disabled = false;
+        }
+
+        function submitAnswer(choice) {
+            const qData = quizQuestions[currentQuestionIdx];
+            const btnA = document.getElementById('opt-a');
+            const btnB = document.getElementById('opt-b');
+            const feedback = document.getElementById('quiz-feedback');
+
+            btnA.disabled = true;
+            btnB.disabled = true;
+
+            if (choice === qData.ans) {
+                playSound('success');
+                score++;
+                feedback.innerHTML = "<span class='text-green-500'>✨ BENAR! Hebat sekali! ✨</span>";
+                
+                if (choice === 'A') {
+                    btnA.classList.add('border-green-500', 'bg-green-50');
+                } else {
+                    btnB.classList.add('border-green-500', 'bg-green-50');
+                }
+                createConfetti();
+            } else {
+                playSound('wrong');
+                feedback.innerHTML = "<span class='text-red-500'>Oops! Coba lagi ya sayang 💖</span>";
+                
+                if (choice === 'A') {
+                    btnA.classList.add('border-red-500', 'bg-red-50');
+                } else {
+                    btnB.classList.add('border-red-500', 'bg-red-50');
+                }
+            }
+
+            setTimeout(() => {
+                currentQuestionIdx++;
+                if (currentQuestionIdx < quizQuestions.length) {
+                    showQuestion();
+                } else {
+                    showFinalResult();
+                }
+            }, 1500);
+        }
+
+        function showFinalResult() {
+            playSound('success');
+            document.getElementById('quiz-play').classList.remove('flex');
+            document.getElementById('quiz-play').classList.add('hidden');
+            
+            const resultPage = document.getElementById('quiz-result');
+            resultPage.classList.remove('hidden');
+            resultPage.classList.add('flex');
+
+            const resultText = document.getElementById('result-text');
+            const resultEmoji = document.getElementById('result-emoji');
+
+            resultText.innerText = `Kamu berhasil menjawab benar ${score} dari 10 soal!`;
+
+            if (score >= 8) {
+                resultEmoji.innerText = "👑🏆✨";
+                resultText.innerHTML += "<br><span class='text-green-500 text-lg block mt-2'>Selamat! Kamu resmi jadi Insinyur Cilik Hebat!</span>";
+            } else if (score >= 5) {
+                resultEmoji.innerText = "🥈🌟";
+                resultText.innerHTML += "<br><span class='text-blue-500 text-lg block mt-2'>Bagus sekali! Sedikit lagi dapat Mahkota Emas!</span>";
+            } else {
+                resultEmoji.innerText = "👍💖";
+                resultText.innerHTML += "<br><span class='text-orange-500 text-lg block mt-2'>Hebat sudah mencoba! Ayo belajar lagi agar makin pintar!</span>";
+            }
+
+            createConfetti();
+        }
+
+
+        // === EFEK CONFETTI UNTUK SELEBRASI ===
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FFB627', '#C44536', '#8B5CF6', '#3B82F6'];
+            const container = document.getElementById('game-window');
+            
+            for (let i = 0; i < 40; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                
+                conf.style.left = Math.random() * 100 + '%';
+                conf.style.top = '-10px';
+                conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                conf.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
+                conf.style.animationDelay = (Math.random() * 0.3) + 's';
+                
+                if (Math.random() > 0.5) conf.style.borderRadius = '50%';
+                
+                container.appendChild(conf);
+                
+                setTimeout(() => {
+                    if (conf.parentNode) conf.parentNode.removeChild(conf);
+                }, 3000);
+            }
+        }
+
+        // Jalankan level pertama saat simulasi dimuat pertama kali
+        window.onload = function() {
+            loadLevel(1);
+        }
+    </script>
+</body>
+</html>
